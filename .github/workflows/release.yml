@@ -2,6 +2,8 @@ name: Build and Release Windows Portable EXE
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -15,6 +17,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Read package version
+        id: pkg
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          "tag=v$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Setup Node.js LTS
         uses: actions/setup-node@v4
@@ -31,13 +40,14 @@ jobs:
         run: npm run pack:win
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "EchoCord ${{ github.ref_name }} — Kurulumsuz Taşınabilir Windows Sürümü"
+          tag_name: ${{ steps.pkg.outputs.tag }}
+          name: "EchoCord ${{ steps.pkg.outputs.tag }} — Kurulumsuz Taşınabilir Windows Sürümü"
           body: |
             Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar için tek dosyalı taşınabilir Windows sürümü.
 
             - **Kullanım:** Aşağıdaki taşınabilir `EchoCord-Portable.exe` dosyasını indirip çift tıklayarak doğrudan çalıştırabilirsiniz (kurulum gerektirmez).
+            - **Düzeltme (${{ steps.pkg.outputs.tag }}):** Sağ üstteki çarpı (X) butonuna basıp uygulamayı kapattığınızda oluşan kapanış hatası tamamen giderildi.
             - **Özellikler:** Cihaz içi sunucu (Host-as-Server), Port açmadan P2P Davet Kodu + Doğrudan IP:Port bağlantısı, WebRTC Opus ses, Bas-Konuş (PTT) ve %0-%200 kişi bazlı ses ayarı.
           files: release/EchoCord-*-Portable.exe
