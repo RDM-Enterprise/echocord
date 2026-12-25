@@ -38,6 +38,6 @@ jobs:
           body: |
             Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar için tek dosyalı taşınabilir Windows sürümü.
 
-            - **Kullanım:** Aşağıdaki `EchoCord-1.0.0-Portable.exe` dosyasını indirip çift tıklayarak doğrudan çalıştırabilirsiniz (kurulum gerektirmez).
+            - **Kullanım:** Aşağıdaki taşınabilir `EchoCord-Portable.exe` dosyasını indirip çift tıklayarak doğrudan çalıştırabilirsiniz (kurulum gerektirmez).
             - **Özellikler:** Cihaz içi sunucu (Host-as-Server), Port açmadan P2P Davet Kodu + Doğrudan IP:Port bağlantısı, WebRTC Opus ses, Bas-Konuş (PTT) ve %0-%200 kişi bazlı ses ayarı.
           files: release/EchoCord-*-Portable.exe

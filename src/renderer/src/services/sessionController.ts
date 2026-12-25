@@ -36,6 +36,12 @@ class SessionController {
         signal
       })
     })
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', () => {
+        void this.disconnect(false)
+      })
+    }
   }
 
   /**

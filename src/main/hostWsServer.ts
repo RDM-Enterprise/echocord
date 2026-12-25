@@ -107,27 +107,31 @@ export async function startHostWsForWindow(
   }
   serversByWebContents.set(wcId, ctx)
 
+  const safeSendToRenderer = (channel: string, payload: unknown): void => {
+    try {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send(channel, payload)
+      }
+    } catch {
+      // Pencere kapanma aşamasındaysa IPC hatalarını yut
+    }
+  }
+
   boundWss.on('connection', (socket, req) => {
     const connId = `ws-${randomUUID()}`
     clients.set(connId, socket)
     const remoteAddress = req.socket.remoteAddress ?? 'bilinmiyor'
 
-    if (!win.isDestroyed()) {
-      win.webContents.send('host-ws:client-connected', { connId, remoteAddress })
-    }
+    safeSendToRenderer('host-ws:client-connected', { connId, remoteAddress })
 
     socket.on('message', (data) => {
       const rawJson = typeof data === 'string' ? data : data.toString('utf-8')
-      if (!win.isDestroyed()) {
-        win.webContents.send('host-ws:client-message', { connId, rawJson })
-      }
+      safeSendToRenderer('host-ws:client-message', { connId, rawJson })
     })
 
     const handleClose = (): void => {
       if (clients.delete(connId)) {
-        if (!win.isDestroyed()) {
-          win.webContents.send('host-ws:client-disconnected', { connId })
-        }
+        safeSendToRenderer('host-ws:client-disconnected', { connId })
       }
     }
 

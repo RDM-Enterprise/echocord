@@ -6,7 +6,7 @@
 
 Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar doğrudan hazır taşınabilir `.exe` dosyasını indirip çift tıklayarak çalıştırabilir:
 
-- **[GitHub Releases sayfasından `EchoCord-1.0.0-Portable.exe` indir](https://github.com/RDM-Enterprise/echocord/releases/latest)**
+- **[GitHub Releases sayfasından en güncel `EchoCord-Portable.exe` sürümünü indir](https://github.com/RDM-Enterprise/echocord/releases/latest)**
 
 ## Öne Çıkan Özellikler
 - **Cihaz İçi Sunucu (Host-as-Server):** Odayı kuran kişinin bilgisayarında hem yerel WebSocket sunucusu hem de P2P davet dinleyicisi aynı anda çalışır.

@@ -49,12 +49,18 @@ function createAppWindow(isTestPeer = false): BrowserWindow {
     }
   })
 
+  const wcId = win.webContents.id
+
   win.on('ready-to-show', () => {
     win.show()
   })
 
+  win.on('close', () => {
+    void stopHostWsForWindow(wcId)
+  })
+
   win.on('closed', () => {
-    void stopHostWsForWindow(win.webContents.id)
+    void stopHostWsForWindow(wcId)
   })
 
   win.webContents.setWindowOpenHandler((details) => {

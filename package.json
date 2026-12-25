@@ -1,6 +1,6 @@
 {
   "name": "echocord",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sunucusu aramayi baslatan kisinin cihazinda calisan Discord benzeri P2P & IP:Port sesli ve yazili iletisim uygulamasi",
   "main": "./out/main/index.js",
   "scripts": {
