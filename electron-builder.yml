@@ -1,0 +1,20 @@
+appId: com.rdmenterprise.echocord
+productName: EchoCord
+directories:
+  output: release
+files:
+  - "!**/.vscode/*"
+  - "!src/*"
+  - "!electron.vite.config.{js,ts,mjs,cjs}"
+  - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}"
+  - "!{tailwind.config.js,postcss.config.js,Baslat.bat,README.md}"
+asar: true
+npmRebuild: false
+win:
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch:
+        - x64
+portable:
+  artifactName: "EchoCord-${version}-Portable.exe"

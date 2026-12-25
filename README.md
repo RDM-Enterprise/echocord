@@ -2,6 +2,12 @@
 
 **EchoCord**, merkezi bir bulut sunucusuna ihtiyaç duymadan **sunucu sistemini doğrudan odayı/aramayı başlatan kişinin (Host) cihazında çalıştıran**, Discord benzeri masaüstü sesli ve yazılı iletişim uygulamasıdır.
 
+## Hızlı İndirme (Node.js veya Kurulum Gerektirmez)
+
+Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar doğrudan hazır taşınabilir `.exe` dosyasını indirip çift tıklayarak çalıştırabilir:
+
+- **[GitHub Releases sayfasından `EchoCord-1.0.0-Portable.exe` indir](https://github.com/RDM-Enterprise/echocord/releases/latest)**
+
 ## Öne Çıkan Özellikler
 - **Cihaz İçi Sunucu (Host-as-Server):** Odayı kuran kişinin bilgisayarında hem yerel WebSocket sunucusu hem de P2P davet dinleyicisi aynı anda çalışır.
 - **Çift Bağlantı Modu:**
@@ -11,15 +17,14 @@
 - **WebRTC Opus Ses & Bas-Konuş (Push-to-Talk):** Yankı/gürültü engelleme, özelleştirilebilir Bas-Konuş kısayol tuşu, konuşan kişide yeşil halka.
 - **Kişi Bazlı Ses Kontrolü (`%0 - %200`):** Sağ panelden her kullanıcının sesini ayrı ayrı kısma veya `%200`'e kadar yükseltme (Web Audio `GainNode`).
 
-## Çalıştırma
+## Kaynak Koddan Geliştirme ve Paketleme
 
-### Hızlı Başlatma (Çift Tıkla)
-Klasördeki **`Baslat.bat`** dosyasına çift tıklayarak masaüstü uygulamasını doğrudan açabilirsiniz.
+Kaynak kod üzerinde değişiklik yapmak veya kendi `.exe` paketinizi üretmek için (Node.js LTS gerektirir):
 
-### Geliştirici Komutları
 ```powershell
+npm.cmd install        # Bağımlılıkları yükler
 npm.cmd run dev        # Canlı geliştirme modu
 npm.cmd run typecheck  # TypeScript tip kontrolü
 npm.cmd run build      # Üretim derlemesi (out/ klasörü)
-npm.cmd start          # Derlenmiş uygulamayı başlatır
+npm.cmd run pack:win   # release/ klasörüne taşınabilir EchoCord-1.0.0-Portable.exe üretir
 ```
