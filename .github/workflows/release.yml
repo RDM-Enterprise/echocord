@@ -34,12 +34,13 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "EchoCord ${{ github.ref_name }} — Otomatik Güncellemeli Windows Kurulum Paketi"
+          name: "EchoCord ${{ github.ref_name }} — RDM Enterprise Windows Kurulum Paketi"
           body: |
-            Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar için tek seferlik Windows kurulum paketi.
+            **RDM Enterprise — EchoCord** kurulum paketi (Node.js veya yönetici izni gerektirmez).
 
-            - **Tek Seferlik Kurulum:** Aşağıdaki `EchoCord-Setup-*.exe` dosyasını indirip **bir kez** çalıştırın. Uygulamayı `C:\Program Files\EchoCord` klasörüne kurar ve **Masaüstüne `EchoCord` kısayolu** bırakır.
-            - **Otomatik Güncelleme (GitHub Patch):** Bu sürümden itibaren uygulama her açıldığında GitHub üzerindeki yeni sürümleri otomatik kontrol eder; yeni bir yama yayınlandığında internetten otomatik indirip günceller.
+            - **Yönetici İzni Gerektirmeyen Tek Tıkla Kurulum:** Aşağıdaki `EchoCord-Setup-*.exe` dosyasını indirip **bir kez** çalıştırın. Sarı UAC yönetici uyarısı çıkarmadan kullanıcı dizinine (`AppData\Local\Programs\EchoCord`) kurulur, **Masaüstüne özel ikonlu `EchoCord` kısayolu** bırakır ve otomatik açılır.
+            - **Şirket & Ürün Bilgisi:** Yürütülebilir `.exe` dosyasına **RDM Enterprise** şirket bilgisi, telif hakkı ve özel uygulama ikonu gömülüdür.
+            - **Otomatik Güncelleme (GitHub Patch):** Uygulama her açıldığında GitHub üzerindeki yeni sürümleri otomatik kontrol eder ve sessizce günceller.
           files: |
             release/EchoCord-Setup-*.exe
             release/EchoCord-Setup-*.exe.blockmap

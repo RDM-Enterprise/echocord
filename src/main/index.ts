@@ -82,6 +82,7 @@ function createAppWindow(isTestPeer = false): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  app.setAppUserModelId('com.rdmenterprise.echocord')
   configureMediaPermissions(session.defaultSession)
   initAutoUpdater()
 

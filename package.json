@@ -1,7 +1,14 @@
 {
   "name": "echocord",
-  "version": "1.0.3",
-  "description": "Sunucusu aramayi baslatan kisinin cihazinda calisan Discord benzeri P2P & IP:Port sesli ve yazili iletisim uygulamasi",
+  "productName": "EchoCord",
+  "version": "1.0.4",
+  "description": "EchoCord — Cihaz İçi Sunuculu Sesli ve Yazılı İletişim Uygulaması",
+  "author": {
+    "name": "RDM Enterprise",
+    "url": "https://github.com/RDM-Enterprise"
+  },
+  "homepage": "https://github.com/RDM-Enterprise/echocord",
+  "license": "Apache-2.0",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -14,7 +21,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11",
+    "electron-updater": "^6.8.3",
     "lucide-react": "^0.468.0",
     "peerjs": "^1.5.4",
     "ws": "^8.18.0",
