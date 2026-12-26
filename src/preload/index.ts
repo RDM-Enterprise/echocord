@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { HostEndpoint } from '@shared/protocol'
+import type { HostEndpoint, UpdateStatusPayload } from '@shared/protocol'
 
 export interface EchoCordBridge {
   isTestPeer: boolean
@@ -17,6 +17,12 @@ export interface EchoCordBridge {
     callback: (payload: { connId: string; rawJson: string }) => void
   ) => () => void
   onWsClientDisconnected: (callback: (payload: { connId: string }) => void) => () => void
+
+  // GitHub Otomatik Güncelleyici Köprüsü
+  getUpdateStatus: () => Promise<UpdateStatusPayload>
+  checkForUpdates: () => Promise<UpdateStatusPayload>
+  installDownloadedUpdate: () => Promise<boolean>
+  onUpdateStatus: (callback: (status: UpdateStatusPayload) => void) => () => void
 }
 
 const isTestPeer = process.argv.includes('--echocord-test-peer=1')
@@ -53,6 +59,16 @@ const api: EchoCordBridge = {
     ): void => callback(payload)
     ipcRenderer.on('host-ws:client-disconnected', handler)
     return () => ipcRenderer.removeListener('host-ws:client-disconnected', handler)
+  },
+
+  getUpdateStatus: () => ipcRenderer.invoke('updater:get-status'),
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  installDownloadedUpdate: () => ipcRenderer.invoke('updater:install'),
+  onUpdateStatus: (callback) => {
+    const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatusPayload): void =>
+      callback(status)
+    ipcRenderer.on('updater:status', handler)
+    return () => ipcRenderer.removeListener('updater:status', handler)
   }
 }
 

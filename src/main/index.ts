@@ -7,6 +7,7 @@ import {
   startHostWsForWindow,
   stopHostWsForWindow
 } from './hostWsServer'
+import { checkUpdatesOnStartup, initAutoUpdater } from './updater'
 
 // Gelen WebRTC ses akışlarının kullanıcı tıklaması beklemeden anında çalmasını sağlar
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
@@ -82,6 +83,7 @@ function createAppWindow(isTestPeer = false): BrowserWindow {
 
 app.whenReady().then(() => {
   configureMediaPermissions(session.defaultSession)
+  initAutoUpdater()
 
   ipcMain.handle('host-ws:start', async (event, preferredPort?: number) => {
     const win = BrowserWindow.fromWebContents(event.sender)
@@ -108,11 +110,23 @@ app.whenReady().then(() => {
     return true
   })
 
-  createAppWindow(false)
+  const mainWindow = createAppWindow(false)
+  mainWindow.once('ready-to-show', () => {
+    // Uygulama her açıldığında GitHub Releases üzerinden yeni yama olup olmadığını otomatik kontrol et
+    setTimeout(() => {
+      checkUpdatesOnStartup()
+    }, 2000)
+  })
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      createAppWindow(false)
+      const mainWindow = createAppWindow(false)
+  mainWindow.once('ready-to-show', () => {
+    // Uygulama her açıldığında GitHub Releases üzerinden yeni yama olup olmadığını otomatik kontrol et
+    setTimeout(() => {
+      checkUpdatesOnStartup()
+    }, 2000)
+  })
     }
   })
 })

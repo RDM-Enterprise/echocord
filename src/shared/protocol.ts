@@ -35,6 +35,27 @@ export interface HostEndpoint {
   address: string
 }
 
+export type UpdateStage =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'downloading'
+  | 'downloaded'
+  | 'up-to-date'
+  | 'dev-mode'
+  | 'error'
+
+export interface UpdateStatusPayload {
+  stage: UpdateStage
+  currentVersion: string
+  latestVersion?: string
+  percent?: number
+  transferredMB?: number
+  totalMB?: number
+  manual?: boolean
+  message?: string
+}
+
 export type RtcSignalPayload =
   | {
       kind: 'sdp'

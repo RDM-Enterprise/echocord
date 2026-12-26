@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { X, Mic, Volume2, Keyboard, Radio } from 'lucide-react'
+import { X, Mic, Volume2, Keyboard, Radio, RefreshCw, Sparkles } from 'lucide-react'
 import { useServerStore } from '@renderer/store/useServerStore'
 import { voiceEngine } from '@renderer/services/voiceEngine'
+import { useAutoUpdateStatus } from './UpdateBanner'
 
 function formatKeyCodeLabel(e: KeyboardEvent): string {
   const map: Record<string, string> = {
@@ -37,6 +38,7 @@ export const SettingsModal: React.FC = () => {
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
   const [speakers, setSpeakers] = useState<MediaDeviceInfo[]>([])
   const [recordingKey, setRecordingKey] = useState(false)
+  const { status: updateStatus, triggerCheck, triggerInstall } = useAutoUpdateStatus()
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -211,6 +213,46 @@ export const SettingsModal: React.FC = () => {
               </button>
             </div>
           )}
+
+          {/* GitHub Otomatik Güncelleme Bölümü */}
+          <div className="p-4 rounded-xl bg-discord-darkest border border-white/5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white">
+                Otomatik Güncelleme (v{updateStatus.currentVersion})
+              </div>
+              <div className="text-[11px] text-discord-muted mt-0.5 truncate">
+                {updateStatus.message ??
+                  'Uygulama her açılışta GitHub Releases üzerinden yeni yamaları otomatik indirir.'}
+              </div>
+            </div>
+
+            {updateStatus.stage === 'downloaded' ? (
+              <button
+                type="button"
+                onClick={() => void triggerInstall()}
+                className="px-3.5 py-2 rounded-lg bg-discord-green hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Şimdi Güncelle
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={
+                  updateStatus.stage === 'checking' || updateStatus.stage === 'downloading'
+                }
+                onClick={() => void triggerCheck()}
+                className="px-3.5 py-2 rounded-lg bg-discord-input hover:bg-discord-hover disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 border border-white/10 shrink-0 transition"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${updateStatus.stage === 'checking' ? 'animate-spin text-discord-blurple' : ''}`}
+                />
+                {updateStatus.stage === 'downloading'
+                  ? `İndiriliyor %${updateStatus.percent ?? 0}`
+                  : 'Kontrol Et'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="px-5 py-3 bg-discord-darkest/70 border-t border-black/30 flex justify-end">

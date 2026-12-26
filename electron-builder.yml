@@ -10,6 +10,11 @@ files:
   - "!{tailwind.config.js,postcss.config.js,Baslat.bat,README.md}"
 asar: true
 npmRebuild: false
+publish:
+  provider: github
+  owner: RDM-Enterprise
+  repo: echocord
+  releaseType: release
 win:
   signAndEditExecutable: false
   target:

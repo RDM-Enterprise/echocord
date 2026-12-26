@@ -10,11 +10,13 @@ import {
   AppWindow,
   AlertCircle,
   Loader2,
-  Settings
+  Settings,
+  RefreshCw
 } from 'lucide-react'
 import { DEFAULT_WS_PORT, isDirectAddressInput } from '@shared/protocol'
 import { AVATAR_COLORS, useServerStore } from '@renderer/store/useServerStore'
 import { sessionController } from '@renderer/services/sessionController'
+import { useAutoUpdateStatus } from './UpdateBanner'
 
 export const WelcomeScreen: React.FC = () => {
   const {
@@ -25,6 +27,7 @@ export const WelcomeScreen: React.FC = () => {
     setProfile,
     setSettingsOpen
   } = useServerStore()
+  const { status: updateStatus, triggerCheck } = useAutoUpdateStatus()
 
   const isTestPeer = typeof window !== 'undefined' && Boolean(window.echocord?.isTestPeer)
   const [activeTab, setActiveTab] = useState<'host' | 'join'>(isTestPeer ? 'join' : 'host')
@@ -326,7 +329,22 @@ export const WelcomeScreen: React.FC = () => {
 
           <div className="pt-4 mt-6 border-t border-white/5 flex items-center justify-between text-[11px] text-discord-muted">
             <span>WebRTC Opus Ses • Bas-Konuş • %0-%200 Kişi Sesi</span>
-            <span>EchoCord v1.0</span>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => void triggerCheck()}
+                disabled={updateStatus.stage === 'checking' || updateStatus.stage === 'downloading'}
+                className="inline-flex items-center gap-1 text-discord-muted hover:text-white transition"
+                title="GitHub üzerinde yeni yama olup olmadığını kontrol et"
+              >
+                <RefreshCw
+                  className={`w-3 h-3 ${updateStatus.stage === 'checking' ? 'animate-spin text-discord-blurple' : ''}`}
+                />
+                <span>Güncellemeleri Kontrol Et</span>
+              </button>
+              <span>•</span>
+              <span>EchoCord v{updateStatus.currentVersion}</span>
+            </div>
           </div>
         </div>
       </div>

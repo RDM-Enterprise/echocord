@@ -25,20 +25,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and package NSIS Setup EXE
+      - name: Build and package NSIS Setup EXE + Update Metadata
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run pack:win
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release with Auto-Update Metadata
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "EchoCord ${{ github.ref_name }} — Tek Tıkla Windows Kurulum Paketi"
+          name: "EchoCord ${{ github.ref_name }} — Otomatik Güncellemeli Windows Kurulum Paketi"
           body: |
             Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullanıcılar için tek seferlik Windows kurulum paketi.
 
-            - **Tek Seferlik Kurulum:** Aşağıdaki `EchoCord-Setup-${{ github.ref_name }}.exe` (veya `EchoCord-Setup-*.exe`) dosyasını indirip **bir kez** çalıştırın.
-            - **Otomatik Kurulum & Kısayol:** Uygulamayı otomatik olarak `C:\Program Files\EchoCord` (`Program Dosyaları`) klasörüne kurar, **Masaüstüne** ve Başlat Menüsüne **EchoCord** kısayolu bırakır ve uygulamayı başlatır. Sonraki kullanımlarda doğrudan masaüstündeki kısayoldan anında açılır.
-            - **Özellikler:** Cihaz içi sunucu (Host-as-Server), Port açmadan P2P Davet Kodu + Doğrudan IP:Port bağlantısı, WebRTC Opus ses, Bas-Konuş (PTT) ve %0-%200 kişi bazlı ses ayarı.
-          files: release/EchoCord-Setup-*.exe
+            - **Tek Seferlik Kurulum:** Aşağıdaki `EchoCord-Setup-*.exe` dosyasını indirip **bir kez** çalıştırın. Uygulamayı `C:\Program Files\EchoCord` klasörüne kurar ve **Masaüstüne `EchoCord` kısayolu** bırakır.
+            - **Otomatik Güncelleme (GitHub Patch):** Bu sürümden itibaren uygulama her açıldığında GitHub üzerindeki yeni sürümleri otomatik kontrol eder; yeni bir yama yayınlandığında internetten otomatik indirip günceller.
+          files: |
+            release/EchoCord-Setup-*.exe
+            release/EchoCord-Setup-*.exe.blockmap
+            release/latest.yml
