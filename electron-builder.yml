@@ -13,8 +13,16 @@ npmRebuild: false
 win:
   signAndEditExecutable: false
   target:
-    - target: portable
+    - target: nsis
       arch:
         - x64
-portable:
-  artifactName: "EchoCord-${version}-Portable.exe"
+nsis:
+  oneClick: true
+  perMachine: true
+  allowElevation: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: EchoCord
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: "EchoCord-Setup-${version}.exe"

@@ -1,6 +1,6 @@
 {
   "name": "echocord",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Sunucusu aramayi baslatan kisinin cihazinda calisan Discord benzeri P2P & IP:Port sesli ve yazili iletisim uygulamasi",
   "main": "./out/main/index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "start": "electron ./out/main/index.js",
-    "pack:win": "npm run build && electron-builder --win portable",
+    "pack:win": "npm run build && electron-builder --win nsis",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web"
