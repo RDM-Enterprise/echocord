@@ -21,6 +21,13 @@ Bilgisayarında **Node.js veya herhangi bir geliştirici aracı olmayan** kullan
 
 ## Kaynak Koddan Geliştirme ve Paketleme
 
+Eklenecekler: 
+  1 - DM özelliği
+  2 - Atma, çekme, susturma işi 
+  3 - Sesler
+  4 - Kalıcı oda
+  5 - Sunucuyu odalarını ayarlama ve düzenleme
+
 ```powershell
 npm.cmd install        # Bağımlılıkları yükler
 npm.cmd run dev        # Canlı geliştirme modu
