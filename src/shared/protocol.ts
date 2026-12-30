@@ -8,15 +8,19 @@ export interface Channel {
 
 export type TransportKind = 'host' | 'p2p' | 'ws'
 
+export type UserRole = 'admin' | 'user'
+
 export interface PeerUser {
   id: string
   nickname: string
   avatarColor: string
   isHost: boolean
+  role: UserRole
   transport: TransportKind
   voiceChannelId: string | null
   isMuted: boolean
   isDeafened: boolean
+  isServerMuted: boolean
 }
 
 export interface ChatMessage {
@@ -106,6 +110,26 @@ export type ClientToHostMessage =
       signal: RtcSignalPayload
     }
   | {
+      type: 'MOD_SET_ROLE'
+      targetUserId: string
+      role: UserRole
+    }
+  | {
+      type: 'MOD_SERVER_MUTE'
+      targetUserId: string
+      muted: boolean
+    }
+  | {
+      type: 'MOD_MOVE_VOICE'
+      targetUserId: string
+      channelId: string | null
+    }
+  | {
+      type: 'MOD_KICK_USER'
+      targetUserId: string
+      reason?: string
+    }
+  | {
       type: 'PING'
     }
 
@@ -137,6 +161,21 @@ export type HostToClientMessage =
       type: 'RTC_SIGNAL_FORWARD'
       fromUserId: string
       signal: RtcSignalPayload
+    }
+  | {
+      type: 'FORCE_VOICE_MOVE'
+      channelId: string | null
+      channelName: string | null
+      byAdminName: string
+    }
+  | {
+      type: 'SERVER_MUTE_CHANGED'
+      isServerMuted: boolean
+      byAdminName: string
+    }
+  | {
+      type: 'KICKED_FROM_SERVER'
+      reason: string
     }
   | {
       type: 'SERVER_CLOSED'
@@ -182,7 +221,6 @@ export function isDirectAddressInput(target: string): boolean {
   if (!trimmed) return false
   if (trimmed.startsWith('ws://') || trimmed.startsWith('wss://')) return true
   if (trimmed.startsWith('localhost') || trimmed.startsWith('127.')) return true
-  // IPv4 veya host:port deseni
   if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?$/.test(trimmed)) return true
   if (trimmed.includes(':') && !trimmed.toUpperCase().startsWith('EC-')) return true
   return false

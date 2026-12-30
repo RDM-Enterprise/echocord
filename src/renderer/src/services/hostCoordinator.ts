@@ -14,6 +14,7 @@ export interface HostCoordinatorOptions {
   wsPort: number | null
   hostEndpoints: HostEndpoint[]
   sendToClient: (connId: string, msg: HostToClientMessage) => void
+  disconnectClient: (connId: string) => void
 }
 
 const MAX_MESSAGES_PER_CHANNEL = 200
@@ -24,6 +25,7 @@ export class HostCoordinator {
   private wsPort: number | null
   private hostEndpoints: HostEndpoint[]
   private sendToClient: (connId: string, msg: HostToClientMessage) => void
+  private disconnectClient: (connId: string) => void
 
   private channels: Channel[] = [
     { id: 'text-genel', name: 'genel-sohbet', type: 'text' },
@@ -42,6 +44,7 @@ export class HostCoordinator {
     this.wsPort = options.wsPort
     this.hostEndpoints = options.hostEndpoints
     this.sendToClient = options.sendToClient
+    this.disconnectClient = options.disconnectClient
 
     const welcomeMsg: ChatMessage = {
       id: `sys-${Date.now()}`,
@@ -74,10 +77,12 @@ export class HostCoordinator {
           nickname: cleanName,
           avatarColor: msg.avatarColor || '#5865f2',
           isHost: isHostSelf,
+          role: isHostSelf ? 'admin' : 'user',
           transport: msg.transport,
           voiceChannelId: null,
           isMuted: false,
-          isDeafened: false
+          isDeafened: false,
+          isServerMuted: false
         }
 
         this.usersByConn.set(connId, newUser)
@@ -134,7 +139,7 @@ export class HostCoordinator {
 
       case 'CHANNEL_CREATE': {
         const sender = this.usersByConn.get(connId)
-        if (!sender) return
+        if (!sender || sender.role !== 'admin') return
         const clean = this.sanitizeChannelName(msg.name, msg.channelType)
         if (!clean) return
 
@@ -201,6 +206,136 @@ export class HostCoordinator {
           fromUserId: sender.id,
           signal: msg.signal
         })
+        break
+      }
+
+      case 'MOD_SET_ROLE': {
+        const actor = this.usersByConn.get(connId)
+        if (!actor || actor.role !== 'admin') return
+        const targetConnId = this.connByUserId.get(msg.targetUserId)
+        if (!targetConnId) return
+        const target = this.usersByConn.get(targetConnId)
+        if (!target || target.isHost) return
+
+        // Başka bir adminin yetkisini yalnızca Sunucu Kurucusu (Host) geri alabilir
+        if (target.role === 'admin' && msg.role === 'user' && !actor.isHost) return
+        if (target.role === msg.role) return
+
+        target.role = msg.role
+        this.broadcast({
+          type: 'SERVER_USERS_UPDATED',
+          users: this.getAllUsers()
+        })
+
+        const roleLabel = msg.role === 'admin' ? 'Admin' : 'Kullanıcı'
+        this.broadcastSystemMessage(
+          'text-genel',
+          `${actor.nickname}, ${target.nickname} kullanıcısının yetkisini "${roleLabel}" olarak güncelledi.`
+        )
+        break
+      }
+
+      case 'MOD_SERVER_MUTE': {
+        const actor = this.usersByConn.get(connId)
+        if (!actor || actor.role !== 'admin') return
+        const targetConnId = this.connByUserId.get(msg.targetUserId)
+        if (!targetConnId) return
+        const target = this.usersByConn.get(targetConnId)
+        if (!target || target.isHost) return
+
+        const nextMuted = Boolean(msg.muted)
+        if (target.isServerMuted === nextMuted) return
+        target.isServerMuted = nextMuted
+
+        this.sendToClient(targetConnId, {
+          type: 'SERVER_MUTE_CHANGED',
+          isServerMuted: nextMuted,
+          byAdminName: actor.nickname
+        })
+
+        this.broadcast({
+          type: 'SERVER_USERS_UPDATED',
+          users: this.getAllUsers()
+        })
+
+        this.broadcastSystemMessage(
+          'text-genel',
+          nextMuted
+            ? `${target.nickname}, ${actor.nickname} tarafından sunucuda susturuldu.`
+            : `${target.nickname} kullanıcısının sunucu susturması ${actor.nickname} tarafından kaldırıldı.`
+        )
+        break
+      }
+
+      case 'MOD_MOVE_VOICE': {
+        const actor = this.usersByConn.get(connId)
+        if (!actor || actor.role !== 'admin') return
+        const targetConnId = this.connByUserId.get(msg.targetUserId)
+        if (!targetConnId) return
+        const target = this.usersByConn.get(targetConnId)
+        if (!target) return
+
+        let targetChannelName: string | null = null
+        if (msg.channelId !== null) {
+          const ch = this.channels.find((c) => c.id === msg.channelId && c.type === 'voice')
+          if (!ch) return
+          targetChannelName = ch.name
+        }
+
+        if (target.voiceChannelId === msg.channelId) return
+        target.voiceChannelId = msg.channelId
+
+        this.sendToClient(targetConnId, {
+          type: 'FORCE_VOICE_MOVE',
+          channelId: msg.channelId,
+          channelName: targetChannelName,
+          byAdminName: actor.nickname
+        })
+
+        this.broadcast({
+          type: 'SERVER_USERS_UPDATED',
+          users: this.getAllUsers()
+        })
+
+        this.broadcastSystemMessage(
+          'text-genel',
+          targetChannelName
+            ? `${actor.nickname}, ${target.nickname} kullanıcısını 🔊 ${targetChannelName} kanalına taşıdı.`
+            : `${actor.nickname}, ${target.nickname} kullanıcısını ses kanalından çıkardı.`
+        )
+        break
+      }
+
+      case 'MOD_KICK_USER': {
+        const actor = this.usersByConn.get(connId)
+        if (!actor || actor.role !== 'admin') return
+        const targetConnId = this.connByUserId.get(msg.targetUserId)
+        if (!targetConnId) return
+        const target = this.usersByConn.get(targetConnId)
+        if (!target || target.isHost || target.id === actor.id) return
+        if (target.role === 'admin' && !actor.isHost) return
+
+        const reason =
+          msg.reason?.trim() || `${actor.nickname} tarafından sunucudan çıkarıldınız.`
+
+        this.usersByConn.delete(targetConnId)
+        this.connByUserId.delete(target.id)
+
+        this.sendToClient(targetConnId, {
+          type: 'KICKED_FROM_SERVER',
+          reason
+        })
+        this.disconnectClient(targetConnId)
+
+        this.broadcast({
+          type: 'SERVER_USERS_UPDATED',
+          users: this.getAllUsers()
+        })
+
+        this.broadcastSystemMessage(
+          'text-genel',
+          `${target.nickname}, ${actor.nickname} tarafından sunucudan atıldı.`
+        )
         break
       }
     }

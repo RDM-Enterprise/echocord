@@ -74,6 +74,7 @@ export interface ServerStoreState {
   // Ses durumu
   isMuted: boolean
   isDeafened: boolean
+  isServerMuted: boolean
   isPttPressed: boolean
   micWarning: string | null
   speakingUserIds: Record<string, boolean>
@@ -110,7 +111,12 @@ export interface ServerStoreState {
   setChannels: (channels: Channel[]) => void
   appendMessage: (msg: ChatMessage) => void
   setActiveVoiceChannelId: (channelId: string | null) => void
-  setLocalAudioFlags: (flags: { isMuted?: boolean; isDeafened?: boolean; isPttPressed?: boolean }) => void
+  setLocalAudioFlags: (flags: {
+    isMuted?: boolean
+    isDeafened?: boolean
+    isServerMuted?: boolean
+    isPttPressed?: boolean
+  }) => void
   setMicWarning: (warning: string | null) => void
   setSpeaking: (userId: string, speaking: boolean) => void
   resetSession: (errorMessage?: string | null) => void
@@ -145,6 +151,7 @@ export const useServerStore = create<ServerStoreState>((set) => ({
 
   isMuted: false,
   isDeafened: false,
+  isServerMuted: false,
   isPttPressed: false,
   micWarning: null,
   speakingUserIds: {},
@@ -203,6 +210,7 @@ export const useServerStore = create<ServerStoreState>((set) => ({
   applyWelcomeSnapshot: (payload) =>
     set((state) => {
       const firstText = payload.channels.find((c) => c.type === 'text')?.id ?? null
+      const me = payload.users.find((u) => u.id === payload.selfId)
       return {
         connectionStatus: 'connected',
         connectionError: null,
@@ -219,11 +227,19 @@ export const useServerStore = create<ServerStoreState>((set) => ({
             ? state.activeTextChannelId
             : firstText,
         users: payload.users,
+        isServerMuted: me?.isServerMuted ?? false,
         messagesByChannel: payload.messages
       }
     }),
 
-  setUsers: (users) => set({ users }),
+  setUsers: (users) =>
+    set((state) => {
+      const me = state.selfId ? users.find((u) => u.id === state.selfId) : undefined
+      return {
+        users,
+        isServerMuted: me ? me.isServerMuted : state.isServerMuted
+      }
+    }),
 
   setChannels: (channels) =>
     set((state) => {
@@ -253,6 +269,7 @@ export const useServerStore = create<ServerStoreState>((set) => ({
     set((state) => ({
       isMuted: flags.isMuted ?? state.isMuted,
       isDeafened: flags.isDeafened ?? state.isDeafened,
+      isServerMuted: flags.isServerMuted ?? state.isServerMuted,
       isPttPressed: flags.isPttPressed ?? state.isPttPressed
     })),
 
@@ -286,6 +303,7 @@ export const useServerStore = create<ServerStoreState>((set) => ({
       activeVoiceChannelId: null,
       users: [],
       messagesByChannel: {},
+      isServerMuted: false,
       isPttPressed: false,
       micWarning: null,
       speakingUserIds: {}

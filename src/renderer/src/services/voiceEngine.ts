@@ -164,6 +164,7 @@ class VoiceEngine {
     const shouldTransmit =
       !this.isSyntheticTrack &&
       !state.isMuted &&
+      !state.isServerMuted &&
       !state.isDeafened &&
       (state.voiceMode === 'open' || state.isPttPressed)
 
@@ -171,7 +172,7 @@ class VoiceEngine {
       track.enabled = shouldTransmit
     }
 
-    // Kulaklık kapatma (Deafen) ve kişi bazlı ses düzeylerini güncelle
+    // Kulaklık kapatma (Deafen), sunucu susturması ve kişi bazlı ses düzeylerini güncelle
     this.refreshAllRemoteVolumes()
   }
 
@@ -179,7 +180,8 @@ class VoiceEngine {
     const state = useServerStore.getState()
     for (const session of this.peers.values()) {
       if (!session.gainNode) continue
-      if (state.isDeafened) {
+      const peerUser = state.users.find((u) => u.id === session.userId)
+      if (state.isDeafened || peerUser?.isServerMuted) {
         session.gainNode.gain.value = 0
       } else {
         const volPercent =

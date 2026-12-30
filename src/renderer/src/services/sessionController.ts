@@ -8,7 +8,8 @@ import {
   inviteCodeToPeerId,
   isDirectAddressInput,
   normalizeInviteCode,
-  toWebSocketUrl
+  toWebSocketUrl,
+  UserRole
 } from '@shared/protocol'
 import { useServerStore } from '@renderer/store/useServerStore'
 import { HostCoordinator } from './hostCoordinator'
@@ -96,6 +97,21 @@ class SessionController {
             p2pConn.send(raw)
           }
         }
+      },
+      disconnectClient: (connId) => {
+        window.setTimeout(() => {
+          if (connId.startsWith('ws-')) {
+            void window.echocord?.disconnectWsClient(connId)
+          } else if (connId.startsWith('p2p-')) {
+            const p2pConn = this.hostP2pClients.get(connId)
+            this.hostP2pClients.delete(connId)
+            try {
+              p2pConn?.close()
+            } catch {
+              // ignore
+            }
+          }
+        }, 150)
       }
     })
 
@@ -193,6 +209,44 @@ class SessionController {
       type: 'VOICE_STATE',
       isMuted: nextMuted,
       isDeafened: store.isDeafened
+    })
+  }
+
+  public setUserRole(targetUserId: string, role: UserRole): void {
+    this.sendToHost({
+      type: 'MOD_SET_ROLE',
+      targetUserId,
+      role
+    })
+  }
+
+  public setServerMute(targetUserId: string, muted: boolean): void {
+    this.sendToHost({
+      type: 'MOD_SERVER_MUTE',
+      targetUserId,
+      muted
+    })
+  }
+
+  public moveUserToVoiceChannel(targetUserId: string, channelId: string | null): void {
+    this.sendToHost({
+      type: 'MOD_MOVE_VOICE',
+      targetUserId,
+      channelId
+    })
+  }
+
+  public pullUserToMyVoiceChannel(targetUserId: string): void {
+    const myChannelId = useServerStore.getState().activeVoiceChannelId
+    if (!myChannelId) return
+    this.moveUserToVoiceChannel(targetUserId, myChannelId)
+  }
+
+  public kickUser(targetUserId: string, reason?: string): void {
+    this.sendToHost({
+      type: 'MOD_KICK_USER',
+      targetUserId,
+      reason
     })
   }
 
@@ -313,9 +367,31 @@ class SessionController {
 
       case 'SERVER_USERS_UPDATED': {
         store.setUsers(msg.users)
+        voiceEngine.applyTrackGate()
         if (useServerStore.getState().activeVoiceChannelId) {
           voiceEngine.syncChannelPeers(msg.users)
         }
+        break
+      }
+
+      case 'FORCE_VOICE_MOVE': {
+        void this.applyForcedVoiceMove(msg.channelId, msg.channelName, msg.byAdminName)
+        break
+      }
+
+      case 'SERVER_MUTE_CHANGED': {
+        store.setLocalAudioFlags({ isServerMuted: msg.isServerMuted })
+        voiceEngine.applyTrackGate()
+        store.setStatusNotice(
+          msg.isServerMuted
+            ? `${msg.byAdminName} tarafından sunucuda susturuldunuz.`
+            : `${msg.byAdminName} sunucu susturmanızı kaldırdı.`
+        )
+        break
+      }
+
+      case 'KICKED_FROM_SERVER': {
+        void this.disconnect(true, msg.reason)
         break
       }
 
@@ -342,6 +418,30 @@ class SessionController {
       case 'PONG':
         break
     }
+  }
+
+  private async applyForcedVoiceMove(
+    channelId: string | null,
+    channelName: string | null,
+    byAdminName: string
+  ): Promise<void> {
+    const store = useServerStore.getState()
+    if (channelId === null) {
+      voiceEngine.leaveVoiceSession()
+      store.setActiveVoiceChannelId(null)
+      store.setStatusNotice(`${byAdminName} sizi ses kanalından çıkardı.`)
+      return
+    }
+
+    const wasInVoice = Boolean(store.activeVoiceChannelId)
+    store.setActiveVoiceChannelId(channelId)
+    if (!wasInVoice) {
+      await voiceEngine.joinVoiceSession()
+    }
+    voiceEngine.syncChannelPeers(useServerStore.getState().users)
+    store.setStatusNotice(
+      `${byAdminName} sizi 🔊 ${channelName ?? 'yeni ses'} kanalına taşıdı.`
+    )
   }
 
   private startHostP2pListener(inviteCode: string): void {
